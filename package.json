@@ -31,8 +31,8 @@
     "dev:tauri": "tauri dev",
     "build": "vite build",
     "start": "electron .",
-    "dist:win": "npm run build && electron-builder --win nsis",
-    "dist:electron": "npm run build && electron-builder --win nsis",
+    "dist:win": "npm run build && electron-builder --win nsis --publish never",
+    "dist:electron": "npm run build && electron-builder --win nsis --publish never",
     "dist:tauri": "tauri build",
     "tauri": "tauri"
   },
