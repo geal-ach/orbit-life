@@ -1,0 +1,62 @@
+name: Build Windows apps
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  electron:
+    name: Electron Windows installer
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run dist:electron
+      - name: Rename installer
+        shell: pwsh
+        run: |
+          $version = (Get-Content package.json | ConvertFrom-Json).version
+          $installer = Get-ChildItem release -Filter *.exe | Select-Object -First 1
+          if (-not $installer) { throw "Electron installer was not produced" }
+          New-Item -ItemType Directory -Force artifacts | Out-Null
+          Copy-Item $installer.FullName "artifacts/Orbit-Life-Electron-$version-x64-setup.exe"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: orbit-life-electron-windows
+          path: artifacts/*.exe
+          if-no-files-found: error
+
+  tauri:
+    name: Tauri Windows installer
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+      - run: npm ci
+      - run: npm run dist:tauri
+      - name: Rename installer
+        shell: pwsh
+        run: |
+          $version = (Get-Content package.json | ConvertFrom-Json).version
+          $installer = Get-ChildItem src-tauri/target/release/bundle/nsis -Filter *.exe | Select-Object -First 1
+          if (-not $installer) { throw "Tauri installer was not produced" }
+          New-Item -ItemType Directory -Force artifacts | Out-Null
+          Copy-Item $installer.FullName "artifacts/Orbit-Life-Tauri-$version-x64-setup.exe"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: orbit-life-tauri-windows
+          path: artifacts/*.exe
+          if-no-files-found: error

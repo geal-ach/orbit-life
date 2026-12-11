@@ -1,0 +1,197 @@
+
+
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:transparent;color:#eee;font-family:"Denki Pixel",monospace;overflow:hidden;user-select:none}
+.app{position:fixed;inset:0;background:#000;overflow:hidden}
+.screen{position:absolute;inset:0;display:none;flex-direction:column}
+.screen.active{display:flex}
+/* 궤도 홈 */
+.starbg{position:absolute;inset:0;background:var(--starfield) center/cover no-repeat;image-rendering:pixelated}
+.meteor{position:absolute;width:76px;height:2px;border-radius:2px;background:linear-gradient(90deg,rgba(255,255,255,0),#fff);z-index:4;pointer-events:none;animation:mfall 1s ease-in forwards}
+@keyframes mfall{0%{transform:rotate(149deg) translateX(-36px);opacity:0}15%{opacity:1}100%{transform:rotate(149deg) translateX(105px);opacity:0}}
+.meteor.r{animation-name:mfallR}
+@keyframes mfallR{0%{transform:rotate(31deg) translateX(-105px);opacity:0}15%{opacity:1}100%{transform:rotate(31deg) translateX(36px);opacity:0}}
+svg.rings{position:absolute;inset:0;pointer-events:none}
+.planet{position:absolute;left:50%;top:calc(50% + 12px);width:128px;height:128px;transform:translate(-50%,-50%);border-radius:50%;overflow:hidden;z-index:3}
+.planet img{width:100%;height:100%;object-fit:cover;clip-path:circle(49%);image-rendering:pixelated}
+.sat{position:absolute;left:50%;top:50%;width:48px;height:48px;border:0;padding:0;background:transparent;cursor:pointer}
+.sat img{width:100%;height:100%;object-fit:cover;image-rendering:pixelated;pointer-events:none}
+.sat:hover{filter:brightness(1.25)}
+.satlabel{position:absolute;left:50%;top:36px;transform:translateX(-50%);font-size:calc(11px * var(--uiscale,1));color:#ddd;letter-spacing:.1em;z-index:6;text-shadow:0 1px 2px #000}
+.winbtns{position:absolute;top:6px;right:6px;z-index:10;display:flex;gap:4px}
+.winbtns button{width:20px;height:18px;background:#111;border:1px solid #999;color:#eee;font-size:calc(10px * var(--uiscale,1));line-height:1;cursor:pointer;padding:0;font-family:inherit}
+.winbtns button:hover{background:#eee;color:#000}
+.titlebar{position:absolute;top:0;left:0;right:0;height:24px;background:#e4e4e4;z-index:10;display:flex;align-items:center;padding:0 5px;gap:8px;border-radius:0;border-bottom:1px solid #7a7a7a}
+.titlebar .tbicon{width:14px;height:14px;flex:none;image-rendering:pixelated}
+.titlebar .tbsp{flex:1}
+.titlebar button{width:22px;height:14px;background:transparent;border:0;color:#000;font-size:calc(10px * var(--uiscale,1));line-height:1;cursor:pointer;padding:0;font-family:inherit}
+.titlebar button:hover{background:#000;color:#eee}
+.phead{background:#eee;color:#000;border-bottom:2px solid #000}
+.phead .ttl{color:#000}
+.phead .back{border-color:#000;color:#000}
+.phead .winbtns button{border-color:#000;color:#000;background:transparent}
+.phead .winbtns button:hover{background:#000;color:#eee}
+.clockbox{position:absolute;left:10px;bottom:8px;z-index:6;cursor:pointer;background:rgba(8,8,8,.6);border:1px solid #4a4a4a;color:#eee;text-align:left;padding:5px 9px;font-family:inherit}
+.clockbox:hover{border-color:#eee}
+.clockbox .t{font-size:calc(21px * var(--uiscale,1));letter-spacing:.06em}
+.clockbox .d{font-size:calc(9px * var(--uiscale,1));color:#aaa;margin-top:2px;letter-spacing:.05em}
+.pomdots{position:absolute;left:50%;top:0;transform:translate(-50%,0);white-space:nowrap;font-size:calc(9px * var(--uiscale,1));color:#999;z-index:5;letter-spacing:.08em}
+.pomdots b{color:#eee;font-weight:normal}
+.gearbtn{position:absolute;right:8px;bottom:8px;width:34px;height:34px;z-index:6;background:none;border:0;cursor:pointer;padding:0}
+.gearbtn img{width:100%;height:100%;object-fit:contain;filter:invert(1)}
+/* 패널 공통 */
+.panel{background:#060606 var(--starfield) 0 0/340px 340px repeat;height:100%;display:flex;flex-direction:column;border-radius:0;overflow:hidden}
+.phead{height:34px;min-height:34px;border-bottom:1px solid #eee;display:flex;align-items:center;gap:8px;padding:4px 6px}
+.phead .back{width:26px;height:26px;background:none;border:1px solid #777;color:#eee;cursor:pointer;font-family:inherit}
+.phead .ttl{font-size:calc(13px * var(--uiscale,1));letter-spacing:.1em;flex:1}
+.phead .winbtns{position:static}
+.pbody{flex:1;overflow:auto;padding:12px}
+.bigtime{text-align:center;font-size:calc(38px * var(--uiscale,1));letter-spacing:.08em;margin:20px 0 4px}
+.phase{text-align:center;color:#aaa;font-size:calc(11px * var(--uiscale,1));letter-spacing:.15em}
+.chips{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:14px 0}
+.chips button{background:#111;border:1px solid #777;color:#eee;padding:6px 10px;cursor:pointer;font-family:inherit;font-size:calc(11px * var(--uiscale,1))}
+.chips button.on,.chips button:hover{background:#eee;color:#000}
+.actions{display:flex;gap:10px;justify-content:center;margin-top:14px}
+.actions button{min-width:84px;height:34px;background:#eee;color:#000;border:1px solid #aaa;cursor:pointer;font-family:inherit}
+.actions button.q{background:#111;color:#eee;border-color:#777}
+.bar{height:8px;border:1px solid #777;margin:16px 8px 4px}
+.bar i{display:block;height:100%;background:#eee;width:62%}
+.laps{margin-top:16px;font-size:calc(11px * var(--uiscale,1));color:#ccc}
+.laps div{display:flex;justify-content:space-between;border-bottom:1px dotted #555;padding:6px 4px}
+.cfg{display:flex;gap:14px;justify-content:center;margin-top:14px;color:#aaa;font-size:calc(11px * var(--uiscale,1))}
+.cfg input{width:52px;background:#111;border:1px solid #777;color:#fff;padding:5px;font-family:inherit}
+/* 메모 */
+.search{width:100%;background:#111;border:1px solid #777;color:#eee;padding:7px;font-family:inherit;margin-bottom:8px}
+.tabs{display:flex;gap:4px;margin-bottom:8px}
+.tabs button{flex:1;background:#111;border:1px solid #777;color:#aaa;padding:6px;cursor:pointer;font-family:inherit}
+.tabs button.on{background:#eee;color:#000}
+.notesgrid{display:grid;grid-template-columns:124px 1fr;gap:0;border:1px solid #444;min-height:196px}
+.folders{border-right:1px solid #555;padding:6px}
+.folders button{display:flex;align-items:center;gap:2px;width:100%;text-align:left;background:none;border:0;color:#ccc;padding:6px 4px;cursor:pointer;font-family:inherit;font-size:calc(11px * var(--uiscale,1));white-space:nowrap}
+.folders .fname{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.folders .fren,.folders .fdel{flex:none}
+.folders button.on,.folders button:hover{background:#eee;color:#000}
+.notelist{padding:6px;overflow:auto}
+.note{border-bottom:1px dotted #555;padding:7px 4px;cursor:pointer}
+.note:hover{background:#161616}
+.note .nt{font-size:calc(12px * var(--uiscale,1))}
+.note .np{font-size:calc(10px * var(--uiscale,1));color:#888;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.note .nd{font-size:calc(9px * var(--uiscale,1));color:#666;text-align:right}
+.todo div{display:flex;gap:8px;align-items:center;padding:8px 4px;border-bottom:1px dotted #555;font-size:calc(12px * var(--uiscale,1))}
+.todo .box{width:calc(15px * var(--uiscale,1));height:calc(15px * var(--uiscale,1));border:1px solid #aaa;flex:none;position:relative;box-sizing:border-box}
+.todo .box.on::after{content:'';position:absolute;left:50%;top:44%;width:32%;height:56%;border-right:calc(2px * var(--uiscale,1)) solid #eee;border-bottom:calc(2px * var(--uiscale,1)) solid #eee;transform:translate(-50%,-50%) rotate(45deg)}
+.todo .done{color:#777;text-decoration:line-through}
+.newbtn{width:100%;margin-top:8px;background:none;border:1px dashed #777;color:#ddd;padding:7px;cursor:pointer;font-family:inherit}
+/* 편집기 */
+.etitle{width:100%;box-sizing:border-box;background:none;border:0;border-bottom:1px solid #555;color:#eee;font-size:calc(14px * var(--uiscale,1));padding:8px 4px;font-family:inherit}
+.toolbar{display:flex;align-items:center;gap:3px;flex-wrap:wrap;padding:6px 2px;border-bottom:1px solid #666;position:relative}
+.toolbar select{background:#111;color:#eee;border:1px solid #777;font-family:inherit;height:26px}
+.toolbar button{min-width:26px;height:26px;background:#111;border:1px solid #777;color:#eee;cursor:pointer;font-family:inherit;font-size:calc(12px * var(--uiscale,1));padding:1px}
+.toolbar button.on{background:#eee;color:#000}
+.toolbar .sep{width:1px;height:18px;background:#555;margin:0 3px}
+.palette{position:absolute;right:6px;top:36px;background:#111;border:1px solid #eee;padding:8px;display:grid;grid-template-columns:repeat(5,18px);gap:6px;z-index:5;border-radius:0}
+.palette i.resetSw{display:grid;place-items:center;color:#eee;font-size:10px;background:transparent;font-style:normal}
+.palette i{width:18px;height:18px;border-radius:0;display:block;border:1px solid #555}
+.ebody{flex:1;padding:12px;box-sizing:border-box;line-height:1.9;font-size:calc(13px * var(--uiscale,1));overflow:auto}
+.ebody mark{background:#8a6d1a;color:#fff;padding:0 2px}
+.ebody blockquote{border-left:3px solid #eee;margin:6px 0;padding:2px 0 2px 9px;color:#ccc}
+.ebody img{max-width:100%;border:1px solid #666;display:block;margin:6px 0}
+.toolbar button svg{vertical-align:-2px}
+.efoot{display:flex;justify-content:space-between;border-top:1px solid #555;padding:6px 8px;font-size:calc(9px * var(--uiscale,1));color:#aaa}
+.efoot button{background:#111;border:1px solid #777;color:#eee;font-family:inherit;font-size:calc(10px * var(--uiscale,1));cursor:pointer;padding:3px 8px}
+/* 달력 */
+.calgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:1px;text-align:center;font-size:calc(11px * var(--uiscale,1));margin-top:8px}
+.calgrid .dw{color:#888;font-size:calc(10px * var(--uiscale,1));padding:4px 0;border-bottom:1px solid #2e2e2e}
+.calgrid .day{padding:6px 0;border:1px solid #2e2e2e}
+.calgrid .today{background:#eee;color:#000}
+.calgrid .dday{border-color:#eee;position:relative}
+.calgrid .dim{color:#444}
+.ddaybox{margin-top:14px;border:1px dashed #777;padding:10px;font-size:calc(12px * var(--uiscale,1));display:flex;justify-content:space-between;align-items:center}
+.ddaybox button{background:#111;border:1px solid #777;color:#eee;font-family:inherit;padding:4px 8px;cursor:pointer}
+/* 설정 */
+.srow{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px dotted #444;font-size:calc(12px * var(--uiscale,1))}
+.srow .grow{flex:1}
+.srow .val{color:#999;font-size:calc(11px * var(--uiscale,1))}
+.tgl{width:34px;height:18px;border:1px solid #8a8a8a;position:relative;flex:none;cursor:pointer;background:#141414}
+.tgl i{position:absolute;top:2px;left:2px;width:12px;height:12px;background:#707070;display:block}
+.tgl.on i{left:18px;background:#ffffff}
+.srow button{background:#111;border:1px solid #777;color:#eee;font-family:inherit;padding:5px 9px;cursor:pointer;font-size:calc(11px * var(--uiscale,1))}
+.srow select,.srow input{background:#111;border:1px solid #777;color:#eee;font-family:inherit;padding:5px}
+.nav{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.nav button{background:#1c1c1c;border:1px solid #555;color:#ddd;padding:7px 12px;cursor:pointer;font-family:monospace;font-size:calc(12px * var(--uiscale,1))}
+.nav button:hover{background:#eee;color:#000}
+
+/* 흰 헤더 위 버튼 가시성 강제 (뒤 순서 규칙이 이기도록 맨 끝) */
+.phead .back{border:1px solid #000 !important;color:#000 !important;background:transparent !important}
+.phead .winbtns button{border:1px solid #000 !important;color:#000 !important;background:transparent !important}
+.phead .winbtns button:hover{background:#000 !important;color:#eee !important}
+
+/* ===== 전 화면 통일 창 테마 (홈과 도구 화면 공통) ===== */
+.phead{height:24px;min-height:24px;padding:0 5px;border-radius:0;border-bottom:1px solid #7a7a7a;gap:9px;background:#e4e4e4}
+.phead .tbicon{width:14px;height:14px;image-rendering:pixelated;flex:none}
+.phead .back{border:0 !important;background:transparent !important;color:#000 !important;width:20px;height:14px;font-size:calc(10px * var(--uiscale,1));padding:0}
+.phead .back:hover{background:#000 !important;color:#eee !important}
+.phead .ttl{font-size:calc(11px * var(--uiscale,1));letter-spacing:.08em;color:#000}
+.phead .winbtns button{border:0 !important;background:transparent !important;color:#000 !important;width:22px;height:14px}
+.phead .winbtns button:hover{background:#000 !important;color:#eee !important}
+.chips button,.actions button,.srow button,.srow select,.srow input,.search,.tabs button,.newbtn,.toolbar button,.toolbar select,.cfg input,.ddaybox,.etitle,.clockbox{border-radius:0}
+.chips button,.tabs button,.toolbar button,.actions button.q{background:rgba(12,12,12,.82);border:1px solid #bbb;color:#eee}
+.search,.srow select,.srow input,.cfg input{background:rgba(12,12,12,.82);border:1px solid #bbb;color:#eee}
+.notesgrid{border:1px solid #bbb;background:rgba(8,8,8,.55);border-radius:0;overflow:hidden}
+.folders{border-right:1px solid #888}
+.ddaybox{border:1px dashed #bbb;background:rgba(8,8,8,.55)}
+.etitle{border:1px solid #777}
+.efoot{border-top:1px solid #bbb}
+.efoot button{border-radius:0;border-color:#bbb}
+.calgrid .day{border-radius:0}
+.clockbox{border-color:#bbb}
+.folders button.on,.folders button:hover,.tabs button.on,.chips button.on{background:#eee;color:#000}
+.tbicon{display:inline-grid;place-items:center;color:#000;flex:none}
+.tbicon svg{width:15px;height:15px}
+.icprev{width:28px;height:28px;image-rendering:pixelated;background:#151515;border:1px solid #777;padding:2px;display:block}
+.icrow{cursor:pointer}
+.icrow:hover{background:rgba(255,255,255,.05)}
+/* ===== 레트로 윈도우 (Win95식 베벨) ===== */
+.tbtitle{color:#000;font-size:11px;letter-spacing:.05em}
+.winframe{position:absolute;inset:0;z-index:40;pointer-events:none;box-shadow:inset 0 0 0 1px #e6e6e6,inset 0 0 0 2px #141414,inset 0 0 0 3px #5a5a5a}
+.titlebar button,.phead .winbtns button,.phead .back{background:#c6c6c6 !important;border:0 !important;box-shadow:inset -1px -1px #0a0a0a,inset 1px 1px #fff,inset -2px -2px #7a7a7a,inset 2px 2px #e8e8e8;color:#000 !important}
+.titlebar button:active,.phead .winbtns button:active{box-shadow:inset -1px -1px #fff,inset 1px 1px #0a0a0a,inset -2px -2px #e8e8e8,inset 2px 2px #7a7a7a}
+.chips button,.tabs button,.toolbar button,.actions button.q,.srow button,.newbtn,.efoot button{background:#141414;box-shadow:inset 1px 1px #8a8a8a,inset -1px -1px #000}
+.actions button:not(.q){background:#d9d9d9;color:#000;box-shadow:inset 1px 1px #ffffff,inset -1px -1px #555}
+.tgl.on{background:#141414}
+.tgl.on i{box-shadow:none}
+.search,.srow select,.srow input,.cfg input,.toolbar select,.etitle{background:#0c0c0c;box-shadow:inset -1px -1px #8a8a8a,inset 1px 1px #000}
+.clockbox{box-shadow:inset 1px 1px #8a8a8a,inset -1px -1px #000;background:rgba(5,5,5,.82)}
+.phead .ttl{margin-left:2px}
+.clockbox .date{margin-top:4px}
+.clockbox .dday{margin-top:4px}
+.clockbox .hint{margin-top:5px}
+#scr-timer .pbody,#scr-stopwatch .pbody,#scr-pomodoro .pbody{display:flex;flex-direction:column;justify-content:center}
+.ebody img{max-width:100%}
+.calgrid .today{border-color:#eee}
+.note{position:relative}
+.ndel{position:absolute;top:4px;right:4px;background:#151515;border:1px solid #777;color:#ccc;width:18px;height:18px;line-height:1;cursor:pointer;font-family:inherit}
+.tdel{margin-left:auto;color:#888;cursor:pointer;padding:0 4px;flex:none}
+.todo-new{display:flex;gap:6px;margin-top:8px}
+.todo-new input{flex:1;background:#0c0c0c;border:1px solid #777;color:#eee;padding:6px;font-family:inherit;min-width:0}
+.todo-new button{background:#151515;border:1px solid #777;color:#eee;padding:6px 10px;cursor:pointer;font-family:inherit}
+.ddin{background:#0c0c0c;border:1px solid #777;color:#eee;font-family:inherit;padding:3px 5px;font-size:11px;min-width:0}
+.trow{display:flex;gap:8px;align-items:center;padding:8px 4px;border-bottom:1px dotted #555;font-size:calc(12px * var(--uiscale,1))}
+.trow .kind{color:#888;flex:none}
+.trow .grow{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.trow button{background:#151515;border:1px solid #777;color:#eee;padding:4px 8px;cursor:pointer;font-family:inherit}
+.npin{position:absolute;top:4px;right:26px;background:#151515;border:1px solid #777;color:#ccc;height:18px;padding:0 5px;font-size:9px;line-height:1;cursor:pointer;font-family:inherit}
+.note.pinned{border-left:3px solid #eee;padding-left:6px}
+.note.pinned .npin{background:#eee;color:#000}
+
+/* 실제 앱용 */
+.titlebar,.phead{-webkit-app-region:drag}
+.titlebar button,.phead button,.titlebar select,.phead select{-webkit-app-region:no-drag}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-thumb{background:#3a3a3a;border:2px solid #050505}
+::-webkit-scrollbar-track{background:transparent}
+input,textarea{user-select:text}
+.ebody{user-select:text}
+.orbitbg{position:absolute;inset:0;background:#000}
+.orbitstage{position:absolute;top:0;left:0;width:340px;height:340px}

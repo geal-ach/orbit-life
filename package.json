@@ -1,0 +1,76 @@
+{
+  "name": "orbit-life",
+  "version": "2.1.0",
+  "private": true,
+  "description": "A quiet monochrome pixel-art orbit desktop companion for Windows, available in Electron and Tauri builds",
+  "author": "geal-ach",
+  "license": "MIT",
+  "homepage": "https://github.com/geal-ach/orbit-life#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/geal-ach/orbit-life.git"
+  },
+  "bugs": {
+    "url": "https://github.com/geal-ach/orbit-life/issues"
+  },
+  "keywords": [
+    "electron",
+    "tauri",
+    "desktop",
+    "pixel-art",
+    "pomodoro",
+    "notes",
+    "timer",
+    "windows"
+  ],
+  "main": "electron/main.cjs",
+  "scripts": {
+    "dev": "concurrently -k \"vite --host 127.0.0.1\" \"wait-on http://127.0.0.1:5173 && electron .\"",
+    "dev:web": "vite --host 127.0.0.1",
+    "dev:electron": "concurrently -k \"vite --host 127.0.0.1\" \"wait-on http://127.0.0.1:5173 && electron .\"",
+    "dev:tauri": "tauri dev",
+    "build": "vite build",
+    "start": "electron .",
+    "dist:win": "npm run build && electron-builder --win nsis",
+    "dist:electron": "npm run build && electron-builder --win nsis",
+    "dist:tauri": "tauri build",
+    "tauri": "tauri"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.13.0",
+    "concurrently": "^9.1.2",
+    "electron": "^35.1.5",
+    "electron-builder": "^26.0.12",
+    "vite": "^6.2.5",
+    "wait-on": "^8.0.3"
+  },
+  "build": {
+    "appId": "com.orbitlife.desktop",
+    "productName": "Orbit Life",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**/*",
+      "electron/**/*",
+      "package.json",
+      "assets/**/*"
+    ],
+    "extraMetadata": {
+      "main": "electron/main.cjs"
+    },
+    "win": {
+      "target": "nsis",
+      "icon": "assets/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    }
+  },
+  "dependencies": {
+    "@tauri-apps/api": "^2.13.0"
+  }
+}

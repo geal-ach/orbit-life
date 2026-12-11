@@ -1,0 +1,79 @@
+name: Release Windows apps
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  create-release:
+    name: Create GitHub release
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create release if needed
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            echo "Release $GITHUB_REF_NAME already exists"
+          else
+            gh release create "$GITHUB_REF_NAME" \
+              --title "Orbit Life $GITHUB_REF_NAME" \
+              --notes "Orbit Life is available in two Windows builds with the same features and shared local data: a lightweight Tauri build and the original Electron build. Both installers are unsigned, so Windows SmartScreen may ask for confirmation on first run."
+          fi
+
+  electron:
+    name: Build and upload Electron installer
+    needs: create-release
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run dist:electron
+      - name: Upload Electron installer
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $version = $env:GITHUB_REF_NAME.TrimStart('v')
+          $installer = Get-ChildItem release -Filter *.exe | Select-Object -First 1
+          if (-not $installer) { throw "Electron installer was not produced" }
+          $asset = "Orbit-Life-Electron-$version-x64-setup.exe"
+          Copy-Item $installer.FullName $asset
+          gh release upload $env:GITHUB_REF_NAME $asset --clobber
+
+  tauri:
+    name: Build and upload Tauri installer
+    needs: create-release
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+      - run: npm ci
+      - run: npm run dist:tauri
+      - name: Upload Tauri installer
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $version = $env:GITHUB_REF_NAME.TrimStart('v')
+          $installer = Get-ChildItem src-tauri/target/release/bundle/nsis -Filter *.exe | Select-Object -First 1
+          if (-not $installer) { throw "Tauri installer was not produced" }
+          $asset = "Orbit-Life-Tauri-$version-x64-setup.exe"
+          Copy-Item $installer.FullName $asset
+          gh release upload $env:GITHUB_REF_NAME $asset --clobber

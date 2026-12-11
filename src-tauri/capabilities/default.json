@@ -1,0 +1,14 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "description": "Core event and window-dragging permissions for Orbit Life windows. Native features are exposed through Rust commands.",
+  "identifier": "default",
+  "permissions": [
+    "core:event:allow-listen",
+    "core:event:allow-unlisten",
+    "core:window:allow-start-dragging"
+  ],
+  "windows": [
+    "main",
+    "editor-*"
+  ]
+}
